@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documentación Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F7F6F2;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 1.25rem;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 0.5px solid #e0ddd6;
+    border-radius: 12px;
+    padding: 1.5rem 1.75rem;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .header-band {
+    border-left: 3px solid #1D9E75;
+    padding-left: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .title-main {
+    font-size: 19px;
+    font-weight: 500;
+    color: #111;
+    margin-bottom: 2px;
+  }
+
+  .title-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #0F6E56;
+    background: #E1F5EE;
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin-top: 4px;
+  }
+
+  .meta-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .meta-chip {
+    background: #F7F6F2;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-chip-label {
+    font-size: 11px;
+    color: #888;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .meta-chip-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1a1a1a;
+  }
+
+  .divider {
+    border: none;
+    border-top: 0.5px solid #e0ddd6;
+    margin: 1.1rem 0;
+  }
+
+  .section {
+    margin-bottom: 1.1rem;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #888;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .section-body {
+    font-size: 14px;
+    color: #2a2a2a;
+    line-height: 1.65;
+  }
+
+  .highlight-box {
+    background: #E1F5EE;
+    border-left: 3px solid #1D9E75;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin-bottom: 1rem;
+  }
+
+  .highlight-box p {
+    font-size: 13px;
+    color: #085041;
+    line-height: 1.6;
+  }
+
+  .warning-box {
+    background: #FAEEDA;
+    border-left: 3px solid #EF9F27;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+  }
+
+  .warning-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #BA7517;
+    margin-bottom: 4px;
+  }
+
+  .warning-box p {
+    font-size: 13px;
+    color: #633806;
+    line-height: 1.6;
+  }
+
+  .error-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #888;
+    font-size: 14px;
+  }
+
+  .error-state span {
+    display: block;
+    font-size: 32px;
+    margin-bottom: 0.75rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="doc-card">
+  <div class="error-state">
+    <span>⏳</span>
+    Cargando documentación...
+  </div>
+</div>
+
+<script>
+  function getParam(name) {
+    const url = new URL(window.location.href);
+    return url.searchParams.get(name);
+  }
+
+  function render(data) {
+    const card = document.getElementById('doc-card');
+
+    if (!data) {
+      card.innerHTML = `
+        <div class="error-state">
+          <span>📭</span>
+          No se encontró documentación para este dashboard.<br>
+          Verifica que el parámetro <code>data</code> esté configurado en Tableau.
+        </div>`;
+      return;
+    }
+
+    let doc;
+    try {
+      doc = JSON.parse(decodeURIComponent(data));
+    } catch(e) {
+      card.innerHTML = `
+        <div class="error-state">
+          <span>⚠️</span>
+          El parámetro recibido no tiene un formato JSON válido.
+        </div>`;
+      return;
+    }
+
+    const vista = getParam('vista') || '';
+
+    card.innerHTML = `
+      <div class="header-band">
+        <div class="title-main">${doc.nombre || vista || 'Dashboard'}</div>
+        <span class="title-badge">Documentación · Tableau</span>
+      </div>
+
+      <div class="meta-row">
+        <div class="meta-chip">
+          <span class="meta-chip-label">Periodicidad</span>
+          <span class="meta-chip-value">${doc.periodicidad || '—'}</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-chip-label">Área</span>
+          <span class="meta-chip-value">${doc.area || '—'}</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-chip-label">Fuente</span>
+          <span class="meta-chip-value">${doc.fuente || '—'}</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section">
+        <div class="section-label">Objetivo</div>
+        <div class="section-body">${doc.objetivo || '—'}</div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Alcance</div>
+        <div class="section-body">${doc.alcance || '—'}</div>
+      </div>
+
+      <hr class="divider">
+
+      ${doc.nota ? `
+      <div class="highlight-box" style="margin-bottom: 1rem;">
+        <p>${doc.nota}</p>
+      </div>` : ''}
+
+      ${doc.consideraciones ? `
+      <div class="warning-box">
+        <div class="warning-label">⚠ Consideraciones</div>
+        <p>${doc.consideraciones}</p>
+      </div>` : ''}
+    `;
+  }
+
+  const data = getParam('data');
+  render(data);
+</script>
+</body>
+</html>
